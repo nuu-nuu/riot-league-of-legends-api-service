@@ -30,3 +30,7 @@ lerna-debug.log*
 
 # OS / Misc
 .DS_Store
+
+# Claude Code tooling
+.omc/
+.claude/
