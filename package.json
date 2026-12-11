@@ -2,6 +2,9 @@
   "name": "Riot Games League of Legends API Service",
   "version": "2.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=26 <27"
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
