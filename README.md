@@ -35,7 +35,7 @@ docker run -d -e RIOT_API_KEY=your_key -p 4322:4322 riot-lol-api
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 26+
 - npm or pnpm
 - A Riot Games API key from the [Riot Developer Portal](https://developer.riotgames.com/)
 
