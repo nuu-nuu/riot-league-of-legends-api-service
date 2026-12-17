@@ -30,3 +30,4 @@ lerna-debug.log*
 
 # OS / Misc
 .DS_Store
+.omc/

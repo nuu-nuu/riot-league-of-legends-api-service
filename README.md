@@ -1,6 +1,6 @@
 # Riot League of Legends API Service
 
-[![CI](https://github.com/nuu-nuu/riot-league-of-legends-api-service/actions/workflows/ci.yml/badge.svg)](https://github.com/nuu-nuu/riot-league-of-legends-api-service/actions/workflows/ci.yml)
+[![CI](https://github.com/nuu-nuu/lol-api-proxy/actions/workflows/ci.yml/badge.svg)](https://github.com/nuu-nuu/lol-api-proxy/actions/workflows/ci.yml)
 
 A lightweight TypeScript API server that wraps Riot Games League of Legends endpoints and exposes a cleaner backend-friendly interface for browser or app clients.
 
@@ -8,7 +8,30 @@ This project is designed to be cloned and run as your own self-hosted service. T
 
 ---
 
-## Getting Started
+## Quick Start (Docker)
+
+```bash
+docker run -d \
+  -e RIOT_API_KEY=your_riot_api_key \
+  -e ALLOWED_ORIGIN=* \
+  -p 4322:4322 \
+  ghcr.io/nuu-nuu/lol-api-proxy:latest
+```
+
+The service is now available at `http://localhost:4322`. See [Configuration](#configuration) for all environment variables.
+
+### Build the image locally
+
+```bash
+git clone https://github.com/nuu-nuu/lol-api-proxy
+cd lol-api-proxy
+docker build -t riot-lol-api .
+docker run -d -e RIOT_API_KEY=your_key -p 4322:4322 riot-lol-api
+```
+
+---
+
+## Manual Setup (Node.js)
 
 ### Prerequisites
 
@@ -19,8 +42,8 @@ This project is designed to be cloned and run as your own self-hosted service. T
 ### Installation
 
 ```bash
-git clone https://github.com/nuu-nuu/riot-league-of-legends-api-service
-cd riot-league-of-legends-api-service
+git clone https://github.com/nuu-nuu/lol-api-proxy
+cd lol-api-proxy
 npm install
 cp .env.example .env
 ```
