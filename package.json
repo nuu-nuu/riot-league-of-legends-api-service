@@ -1,5 +1,5 @@
 {
-  "name": "Riot Games League of Legends API Service",
+  "name": "riot-league-of-legends-api-service",
   "version": "2.1.0",
   "type": "module",
   "scripts": {
