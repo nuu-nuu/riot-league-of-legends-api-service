@@ -12,7 +12,7 @@ This project is designed to be cloned and run as your own self-hosted service. T
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 26+
 - npm or pnpm
 - A Riot Games API key from the [Riot Developer Portal](https://developer.riotgames.com/)
 
