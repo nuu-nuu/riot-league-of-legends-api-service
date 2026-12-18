@@ -131,7 +131,7 @@ export function createRiotService(tag: string, region: string, gameName: string)
     const championEntries = Object.values(champions.data ?? {}) as Champion[];
 
     for (const champion of championEntries) {
-      const cId = champion.key;
+      const cId = Number(champion.key);
       if (champId === cId) {
         return champion;
       }
@@ -185,17 +185,8 @@ export function createRiotService(tag: string, region: string, gameName: string)
   }
 
   async function champIdArrayToChampArray(champIds: string[]) : Promise<Champion[]> {
-    let champions : Champion[] = [];
-
-    champIds.forEach(async (cId, idx) => {
-      let result = await getChampionById(Number(cId));
-
-      if (result) {
-        champions.push(result);
-      }
-    });
-
-    return champions;
+    const results = await Promise.all(champIds.map(cId => getChampionById(Number(cId))));
+    return results.filter((c): c is Champion => c !== null);
   }
 
   async function getChampionRotation(): Promise<ChampionRotation> {
