@@ -1,0 +1,10 @@
+node_modules
+dist
+.git
+.env
+.omc
+*.md
+docs
+test
+vitest.config.ts
+.github

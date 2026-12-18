@@ -176,7 +176,7 @@ export function createApp() {
 
     try {
       champRotation = await riotService!.getChampionRotation();
-      
+
       if(type === "sr" || type === "newplayer") {
         champRotation = champRotation[type];
       }

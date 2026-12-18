@@ -17,7 +17,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Bumped the package version to `2.2.0`.
-- Added license, Node.js, TypeScript, Hono, and Docker badges to the README.
 - Updated API documentation with the new champion rotation endpoint.
 
 ---

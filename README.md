@@ -13,19 +13,42 @@ This project is designed to be cloned and run as your own self-hosted service. T
 
 ---
 
-## Getting Started
+## Quick Start (Docker)
+
+```bash
+docker run -d \
+  -e RIOT_API_KEY=your_riot_api_key \
+  -e ALLOWED_ORIGIN=* \
+  -p 4322:4322 \
+  ghcr.io/nuu-nuu/lol-api-proxy:latest
+```
+
+The service is now available at `http://localhost:4322`. See [Configuration](#configuration) for all environment variables.
+
+### Build the image locally
+
+```bash
+git clone https://github.com/nuu-nuu/lol-api-proxy
+cd lol-api-proxy
+docker build -t riot-lol-api .
+docker run -d -e RIOT_API_KEY=your_key -p 4322:4322 riot-lol-api
+```
+
+---
+
+## Manual Setup (Node.js)
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 26+
 - npm or pnpm
 - A Riot Games API key from the [Riot Developer Portal](https://developer.riotgames.com/)
 
 ### Installation
 
 ```bash
-git clone https://github.com/nuu-nuu/riot-league-of-legends-api-service
-cd riot-league-of-legends-api-service
+git clone https://github.com/nuu-nuu/lol-api-proxy
+cd lol-api-proxy
 npm install
 cp .env.example .env
 ```
