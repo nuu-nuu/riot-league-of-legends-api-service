@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-18
+
+### Added
+
+- Champion Rotation endpoint at `/api/v2/riot/champion-rotation` returning the current free-to-play champion rotation.
+- Champion IDs from the Riot platform API are resolved to full champion objects (name, id, key) via DDragon.
+- Optional `type` query parameter to filter by `sr` (Summoner's Rift) or `newplayer` rotation.
+- Added `getChampionById` helper to resolve Riot champion IDs to DDragon champion data.
+
+### Changed
+
+- Bumped the package version to `2.2.0`.
+- Added license, Node.js, TypeScript, Hono, and Docker badges to the README.
+- Updated API documentation with the new champion rotation endpoint.
+
+---
+
 ## [2.1.0] - 2026-10-14
 
 ### Added

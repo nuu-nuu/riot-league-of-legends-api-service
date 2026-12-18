@@ -13,7 +13,7 @@ MAJOR.MINOR.PATCH
 The current release is:
 
 ```text
-2.1.0
+2.2.0
 ```
 
 ## API versioning
