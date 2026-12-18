@@ -367,6 +367,130 @@ describe("GET /api/v2/riot/* — Riot API error propagation", () => {
   });
 });
 
+describe("GET /api/v2/riot/champion-rotation — happy path (fetch mocked)", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const DDRAGON_VERSIONS = ["15.10.1"];
+  const DDRAGON_CHAMPIONS = {
+    data: {
+      Aatrox: { id: "Aatrox", name: "Aatrox", key: "266" },
+      Ahri: { id: "Ahri", name: "Ahri", key: "103" },
+      Lux: { id: "Lux", name: "Lux", key: "99" },
+    },
+  };
+  const ROTATION_API_RESPONSE = {
+    newplayer: ["266"],
+    sr: ["103", "99"],
+  };
+
+  function mockRotationFetches() {
+    fetchMock.mockImplementation((url: string) => {
+      if (url.includes("champion-rotations")) return Promise.resolve(jsonResponse(ROTATION_API_RESPONSE));
+      if (url.includes("versions.json")) return Promise.resolve(jsonResponse(DDRAGON_VERSIONS));
+      if (url.includes("champion.json")) return Promise.resolve(jsonResponse(DDRAGON_CHAMPIONS));
+      return Promise.resolve(jsonResponse({}));
+    });
+  }
+
+  it("returns rotation data with resolved champion objects", async () => {
+    mockRotationFetches();
+    const app = await loadApp();
+    const res = await app.request("/api/v2/riot/champion-rotation?region=kr&gameName=Faker&tag=KR1");
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.ok).toBe(true);
+    expect(body.data.newplayer).toEqual([{ id: "Aatrox", name: "Aatrox", key: "266" }]);
+    expect(body.data.sr).toEqual([
+      { id: "Ahri", name: "Ahri", key: "103" },
+      { id: "Lux", name: "Lux", key: "99" },
+    ]);
+  });
+
+  it("returns only sr champions when type=sr", async () => {
+    mockRotationFetches();
+    const app = await loadApp();
+    const res = await app.request("/api/v2/riot/champion-rotation?region=kr&gameName=Faker&tag=KR1&type=sr");
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.ok).toBe(true);
+    expect(body.data).toEqual([
+      { id: "Ahri", name: "Ahri", key: "103" },
+      { id: "Lux", name: "Lux", key: "99" },
+    ]);
+  });
+
+  it("returns only newplayer champions when type=newplayer", async () => {
+    mockRotationFetches();
+    const app = await loadApp();
+    const res = await app.request("/api/v2/riot/champion-rotation?region=kr&gameName=Faker&tag=KR1&type=newplayer");
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.ok).toBe(true);
+    expect(body.data).toEqual([{ id: "Aatrox", name: "Aatrox", key: "266" }]);
+  });
+
+  it("returns full rotation (both keys) when type is not sr or newplayer", async () => {
+    mockRotationFetches();
+    const app = await loadApp();
+    const res = await app.request("/api/v2/riot/champion-rotation?region=kr&gameName=Faker&tag=KR1&type=invalid");
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.ok).toBe(true);
+    expect(body.data).toHaveProperty("newplayer");
+    expect(body.data).toHaveProperty("sr");
+  });
+
+  it("returns full rotation when no type param is given", async () => {
+    mockRotationFetches();
+    const app = await loadApp();
+    const res = await app.request("/api/v2/riot/champion-rotation?region=kr&gameName=Faker&tag=KR1");
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.data).toHaveProperty("newplayer");
+    expect(body.data).toHaveProperty("sr");
+  });
+});
+
+describe("GET /api/v2/riot/champion-rotation — error handling (fetch mocked)", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("propagates a Riot API error as the matching HTTP status", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ status: { message: "Forbidden" } }, 403));
+    const app = await loadApp();
+    const res = await app.request("/api/v2/riot/champion-rotation?region=kr&gameName=Faker&tag=KR1");
+    expect(res.status).toBe(403);
+    const body = await res.json();
+    expect(body.ok).toBe(false);
+  });
+
+  it("returns 500 on unexpected errors", async () => {
+    fetchMock.mockImplementationOnce(() => Promise.reject(new Error("connection refused")));
+    const app = await loadApp();
+    const res = await app.request("/api/v2/riot/champion-rotation?region=kr&gameName=Faker&tag=KR1");
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body.ok).toBe(false);
+  });
+});
+
 describe("Unknown routes", () => {
   it("404s with ok: false", async () => {
     const app = await loadApp();
