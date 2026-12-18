@@ -79,6 +79,11 @@ export interface Champion {
   key: number;
 }
 
+export interface ChampionRotationData {
+  newplayer: string[];
+  sr: string[];
+}
+
 export interface ChampionRotation {
   newplayer: Champion[];
   sr: Champion[];
