@@ -172,9 +172,15 @@ export function createApp() {
 
   app.get('/api/v2/riot/champion-rotation', async (c) => {
     let champRotation;
+    let type = c.req.query("type");
 
     try {
       champRotation = await riotService!.getChampionRotation();
+      
+      if(type === "sr" || type === "newplayer") {
+        champRotation = champRotation[type];
+      }
+
       return c.json({ ok: true, data: champRotation })
     } catch (e) {
       if (e instanceof RiotApiError) {
