@@ -170,6 +170,21 @@ export function createApp() {
 
   });
 
+  app.get('/api/v2/riot/champion-rotation', async (c) => {
+    let champRotation;
+
+    try {
+      champRotation = await riotService!.getChampionRotation();
+      return c.json({ ok: true, data: champRotation })
+    } catch (e) {
+      if (e instanceof RiotApiError) {
+        return c.json({ ok: false, error: e.message }, e.status as never);
+      }
+      return c.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 500)
+    }
+
+  })
+
   app.notFound((c) => c.json({ ok: false, error: "not found" }, 404));
 
   return { app, config };
