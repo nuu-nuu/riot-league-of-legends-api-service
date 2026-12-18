@@ -20,7 +20,8 @@ import type {
   RecentMatchSummary,
   Champion,
   ChampionData,
-  ChampionRotation
+  ChampionRotation,
+  ChampionRotationData
 } from "../types.js";
 
 export function createRiotService(tag: string, region: string, gameName: string) {
@@ -125,6 +126,20 @@ export function createRiotService(tag: string, region: string, gameName: string)
     return 0;
   }
 
+  async function getChampionById(champId: number): Promise<Champion | null> {
+    const champions: ChampionData = await ddragonService.getChampionData();
+    const championEntries = Object.values(champions.data ?? {}) as Champion[];
+
+    for (const champion of championEntries) {
+      const cId = champion.key;
+      if (champId === cId) {
+        return champion;
+      }
+    }
+
+    return null;;
+  }
+
   async function getLive(): Promise<LiveGameStatus> {
     // never cached — the whole point is "right now"
     const puuid = await getPuuid();
@@ -169,12 +184,36 @@ export function createRiotService(tag: string, region: string, gameName: string)
     };
   }
 
+  async function champIdArrayToChampArray(champIds: string[]) : Promise<Champion[]> {
+    let champions : Champion[] = [];
+
+    champIds.forEach(async (cId, idx) => {
+      let result = await getChampionById(Number(cId));
+
+      if (result) {
+        champions.push(result);
+      }
+    });
+
+    return champions;
+  }
+
   async function getChampionRotation(): Promise<ChampionRotation> {
-    const data = await riot<ChampionRotation>(
+    const data = await riot<ChampionRotationData>(
       `https://${cluster}.api.riotgames.com/lol/platform/v3/champion-rotations`,
       RIOT_KEY,
     );
-    return data;
+
+    let rotation : ChampionRotation = {
+      "newplayer": [],
+      "sr": []
+    };
+
+    rotation["newplayer"] = await champIdArrayToChampArray(data.newplayer);
+    rotation["sr"] = await champIdArrayToChampArray(data.sr);
+
+
+    return rotation;
   }
 
   return {
@@ -186,6 +225,7 @@ export function createRiotService(tag: string, region: string, gameName: string)
     getChampionIdByName,
     getLive,
     getRecentKda,
+    getChampionRotation,
   };
 }
 
